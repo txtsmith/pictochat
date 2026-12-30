@@ -1,0 +1,59 @@
+// flags: -O4,s -noThumb
+#include "include/wl_request_arm7.h"
+#include "include/wm_sp_arm7.h"
+#include "include/os_wram_arm7.h"
+
+typedef struct WlSetLifeTimeMsg {
+    unsigned int command;
+    unsigned int tableNumber;       /* +0x04 */
+    unsigned int camLifeTime;       /* +0x08 */
+    unsigned int frameLifeTime;     /* +0x0c */
+    unsigned int mpLifeTime;        /* +0x10 */
+} WlSetLifeTimeMsg;
+
+/* The DS system clock over the /64 prescaler is 0x82ea/64 ticks per millisecond. */
+#define TICKS_PER_MSEC_NUM 0x82ea
+
+extern WlConfirm *WlReq_SetLifeTime(WlRequest *req, unsigned short a, unsigned short b,
+                                     unsigned short c);
+
+void WMSP_SetLifeTime(WlSetLifeTimeMsg *msg)
+{
+    unsigned short buf[0x100];
+    unsigned short tableNumber = (unsigned short)msg->tableNumber;
+    unsigned short camLifeTime = (unsigned short)msg->camLifeTime;
+    unsigned short frameLifeTime = (unsigned short)msg->frameLifeTime;
+    unsigned short mpLifeTime = (unsigned short)msg->mpLifeTime;
+    WMStatus *status = wmspW.status;
+    unsigned short result;
+    unsigned short *reply;
+    OSTick now;
+    int i;
+
+    result = WlReq_SetLifeTime((WlRequest *)buf, tableNumber, camLifeTime, frameLifeTime)->resultCode;
+    if (result != 0) {
+        reply = FUN_037d14bc();
+        reply[0] = 0x1d;
+        reply[1] = 1;
+        reply[2] = 0x211;
+        reply[3] = result;
+        FUN_037d1464(reply);
+        return;
+    }
+
+    if (mpLifeTime != 0xffff) {
+        status->mp_lifeTimeTick = (mpLifeTime == 0) ? 1 : ((OSTick)(mpLifeTime * 100) * TICKS_PER_MSEC_NUM) / 64;
+    } else {
+        status->mp_lifeTimeTick = 0;
+    }
+
+    now = FUN_037caa3c() | 1;
+    for (i = 0; i < 16; i++) {
+        status->mp_lastRecvTick[i] = now;
+    }
+
+    reply = FUN_037d14bc();
+    reply[0] = 0x1d;
+    reply[1] = 0;
+    FUN_037d1464(reply);
+}

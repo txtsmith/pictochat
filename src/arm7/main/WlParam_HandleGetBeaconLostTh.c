@@ -1,0 +1,9 @@
+// flags: -O4,p -noThumb
+#include "include/wl_work_arm7.h"
+
+int WlParam_HandleGetBeaconLostTh(int a0, u8 *a1)
+{
+    *(s16 *)(a1 + 0x2) = 2;
+    *(u16 *)(a1 + 0x6) = WL_WORK->mac.unk_7e;
+    return 0;
+}

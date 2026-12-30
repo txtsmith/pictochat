@@ -1,0 +1,28 @@
+// flags: -noThumb
+#include "include/os_wram_arm7.h"
+
+extern void WlHw_ClearStationBit(int id);
+
+typedef struct Entry {
+    char pad[0x16];
+    unsigned short uses;
+    unsigned short cur;
+    unsigned short def;
+} Entry;
+
+void WlWork_ReleaseStationRef(unsigned short *req)
+{
+    int token;
+    int id;
+    Entry *e;
+
+    id = req[1];
+    e = &(*(Entry **)(*(int *)0x0380fff4 + 0x31c))[id];
+    token = FUN_037c9084(0x01000000);
+
+    if (*(unsigned short *)(*(int *)0x0380fff4 + 0x350) == 1 && e->uses == 1) {
+        WlHw_ClearStationBit(id);
+    }
+    e->uses--;
+    FUN_037c904c(token);
+}

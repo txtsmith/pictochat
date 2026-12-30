@@ -1,0 +1,57 @@
+#ifndef OS_ALARM_H
+#define OS_ALARM_H
+
+// NitroSDK os_alarm.c: one-shot and periodic callbacks at a given tick,
+// kept in a list sorted by fire time and driven by hardware timer 1.
+
+#include "include/os_tick.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct OSAlarm OSAlarm;
+typedef void (*OSAlarmHandler)(void *arg);
+
+struct OSAlarm {
+    OSAlarmHandler handler;     // 0x00
+    void *arg;                  // 0x04
+    u32 tag;                    // 0x08
+    OSTick fire;                // 0x0c
+    OSAlarm *prev;              // 0x14
+    OSAlarm *next;              // 0x18
+    OSTick period;              // 0x1c: 0 for a one-shot alarm
+    OSTick start;               // 0x24
+};
+
+typedef struct OSAlarmQueue {
+    OSAlarm *head;
+    OSAlarm *tail;
+} OSAlarmQueue;
+
+// File-local data of os_alarm.c, addressed from its start.
+typedef struct OSAlarmStatics {
+    u16 useAlarm;               // 0x00
+    u16 unk_02;
+    OSAlarmQueue alarmQueue;    // 0x04
+} OSAlarmStatics;
+
+#ifdef SDK_ARM7
+extern OSAlarmStatics G_03805200;
+#define OSi_AlarmStatics G_03805200
+#else
+extern OSAlarmStatics G_023c0af0;
+#define OSi_AlarmStatics G_023c0af0
+#endif
+#define OSi_UseAlarm OSi_AlarmStatics.useAlarm
+#define OSi_AlarmQueue OSi_AlarmStatics.alarmQueue
+
+#define reg_OS_TM1CNT_L (*(vu16 *)0x04000104)
+#define reg_OS_TM1CNT_H (*(vu16 *)0x04000106)
+#define OS_TIMER_1 1
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // OS_ALARM_H

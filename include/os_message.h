@@ -1,0 +1,31 @@
+#ifndef OS_MESSAGE_H
+#define OS_MESSAGE_H
+
+// NitroSDK os_message.c: fixed-size ring buffers of one-word messages that
+// threads can block on.
+
+#include "include/os_thread.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef void *OSMessage;
+
+typedef struct OSMessageQueue {
+    OSThreadQueue queueSend;    // 0x00: threads waiting for free space
+    OSThreadQueue queueReceive; // 0x08: threads waiting for a message
+    OSMessage *msgArray;        // 0x10
+    s32 msgCount;               // 0x14
+    s32 firstIndex;             // 0x18
+    s32 usedCount;              // 0x1c
+} OSMessageQueue;
+
+#define OS_MESSAGE_NOBLOCK 0
+#define OS_MESSAGE_BLOCK 1
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // OS_MESSAGE_H

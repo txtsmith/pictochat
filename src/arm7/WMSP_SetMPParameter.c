@@ -1,0 +1,22 @@
+// flags: -noThumb
+#include "include/nitro/wm/wm_sp.h"
+#include "include/os_wram_arm7.h"
+
+// API 0x23: applies the MP parameter block that follows the request word and
+// replies with the result code and the parameters as they were before.
+
+#define WM_APIID_SET_MP_PARAMETER 0x23
+
+void WMSP_SetMPParameter(void *msg)
+{
+    WMSetMPParameterReq *req = (WMSetMPParameterReq *)msg;
+    WMMPParam oldParam;
+    int status = WMSP_SetMPParameterCore(&req->param, &oldParam);
+    WMSetMPParameterCallback *reply = (WMSetMPParameterCallback *)FUN_037d14bc();
+
+    reply->apiid = WM_APIID_SET_MP_PARAMETER;
+    reply->errcode = status;
+    reply->mask = req->param.mask;
+    FUN_037cb8b4(&oldParam, &reply->oldParam, sizeof(WMMPParam));
+    FUN_037d1464(reply);
+}

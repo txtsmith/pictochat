@@ -1,0 +1,29 @@
+// flags: -O4,s -noThumb
+#include "include/wl_work_arm7.h"
+#include "include/nitro/os/interrupt.h"
+
+int BufList_Link(BufList *list, BufNode *node)
+{
+    int token;
+
+    if (node->tag != BUFNODE_TAG)
+        return 1;
+    if (node->owner != 0)
+        return 2;
+
+    token = OS_DisableIrqMask(0x01000000);
+    if (list->count == 0) {
+        node->prev = (BufNode *)-1;
+        list->head = node;
+    } else {
+        BufNode *tail = list->tail;
+        node->prev = tail;
+        tail->next = node;
+    }
+    node->next = (BufNode *)-1;
+    node->owner = list->id;
+    list->tail = node;
+    list->count++;
+    OS_EnableIrqMask(token);
+    return 0;
+}

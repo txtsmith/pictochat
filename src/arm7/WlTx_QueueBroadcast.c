@@ -1,0 +1,21 @@
+// flags: -noThumb
+#include "include/os_wram_arm7.h"
+
+// Runs a beacon/scan submission against the state block's +0x1ac descriptor
+// while holding lock 0x01000000: if the descriptor's counter at +0x08 is zero
+// the pool is (re)initialised first, then the caller's request is handed to
+// FUN_037c5a18 and the lock is released.
+
+extern void WlHw_SetStationBit(int arg);
+
+void WlTx_QueueBroadcast(void *req, int arg)
+{
+    unsigned short *desc = (unsigned short *)(*(int *)0x0380fff4 + 0x1ac);
+    int token = FUN_037c9084(0x01000000);
+
+    if (desc[4] == 0) {
+        WlHw_SetStationBit(0);
+    }
+    FUN_037c5a18(req, desc, arg);
+    FUN_037c904c(token);
+}

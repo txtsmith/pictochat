@@ -1,0 +1,14 @@
+// flags: -noThumb
+#include "include/os_wram_arm7.h"
+#include "include/nitro/wm/wm_sp.h"
+
+void WMSP_ReplyStartConnectError(unsigned short a, unsigned short b, unsigned short c)
+{
+    unsigned short *p = FUN_037d14bc();
+    p[0] = 12;
+    p[1] = 1;
+    p[2] = a;
+    p[3] = b;
+    p[7] = c;
+    FUN_037d1464(p);
+}

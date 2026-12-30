@@ -1,0 +1,11 @@
+// flags: -O4,s -noThumb
+#include "include/wm_sp_arm7.h"
+
+// Request handler: a child sends its queued key data (WMSP_SendMaKeyData,
+// still WMSP_SendMaKeyData).
+void WMSP_KickNextMP_Child(void *msg)
+{
+    if (wmspW.status->state == WM_STATE_MP_CHILD) {
+        WMSP_SendMaKeyData();
+    }
+}

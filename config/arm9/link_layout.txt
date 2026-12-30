@@ -1,0 +1,44 @@
+# The order of the ARM9 image for tools/link_rom.py (which documents the format).
+# Addresses only: the bytes of a `rom` range are read from your own ROM.
+
+module main 0x02000400 0xca0 0x0 0x02000400 32
+params 0x02000f64
+rom 0x02000400 0x02000c00
+rom 0x02000f64 0x020010a0
+pointers 0x02000f64 0x020010a0
+
+module unk_autoload_0 0x02320000 0x4a1a0 0x59440 0x02320000 32
+rom 0x02339f1c 0x02339fe4
+pointers 0x02339f1c 0x02339f28
+data 0x02339fe4 TextSprite_Init.o .rodata @391
+rom 0x02339fe8 0x0233a050
+pointers 0x02339fe8 0x0233a000
+pointers 0x0233a044 0x0233a050
+data 0x0233a050 keyboard.o .rodata *
+rom 0x0233a08c 0x0233ae48
+pointers 0x0233a108 0x0233a11c
+data 0x0233ae48 color_cycle.o .data @30
+data 0x0233ae58 color_cycle.o .data @31
+rom 0x0233ae70 0x0236a064
+pointers 0x0233af0c 0x0233af78
+pointers 0x02369e08 0x02369ea8
+data 0x0236a064 printf.o .data @603
+data 0x0236a06c printf.o .data @604
+data 0x0236a074 printf.o .data @605
+data 0x0236a07c printf.o .data @606
+data 0x0236a080 printf.o .data @607
+data 0x0236a084 printf.o .data @608
+data 0x0236a08c printf.o .data @609
+data 0x0236a094 printf.o .data @610
+data 0x0236a098 printf.o .data @611
+data 0x0236a09c printf.o .rodata empty_wstring
+data 0x0236a0a0 printf.o .data @1231
+rom 0x0236a0a4 0x0236a1a0
+pointers 0x0236a180 0x0236a184
+
+module itcm 0x01ff8000 0x280 0x0 0x01ff8000 32
+rom 0x01ff826c 0x01ff8280
+
+module unk_autoload_2 0x03000000 0x60 0x20 0x03000000 32
+rom 0x03000000 0x03000060
+pointers 0x03000000 0x03000058
